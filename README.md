@@ -1,114 +1,136 @@
-# RP2040 可编程快捷键键盘 (Keyboard Advanced RP2)
+# RP2040 Programmable Shortcut Keyboard (Keyboard Advanced RP2)
+English | [中文](README_zh.md)
 
-基于 **Raspberry Pi Pico (RP2040)** 的 USB HID 可编程快捷键键盘固件。通过上位机 USB CDC 串口下发配置，4 个物理按键的键值映射可实时在线修改，无需重新烧录固件。
-
----
-
-## ✨ 功能特性
-
-- **4 个物理按键**，每个按键支持最多 4 键组合（含修饰键），模拟键盘快捷键
-- **USB CDC 二进制协议**，通过串口实时下发按键配置，即改即生效
-- **DTR 信号自动切换模式**：打开 COM 口进入设置模式，关闭 COM 口恢复键盘模式
-- **WS2812 幻彩 LED**：正常模式呼吸彩虹灯效，设置模式蓝色常亮指示
-- **配置持久化**：基于 LittleFS 将按键映射、轮询间隔、去抖时间写入板载 Flash，断电不丢失
-- **双核并行**：Core0 处理 HID 键盘 + CDC 协议，Core1 独立驱动 LED 动画
-- **可配置参数**：
-  - `bInterval` — USB HID 轮询间隔（1~255ms），影响按键响应延迟
-  - `debounce` — 按键去抖时间（ms）
-  - 每个按键的 HID 键值序列（支持组合键）
+A USB HID programmable shortcut keyboard firmware based on **Raspberry Pi Pico (RP2040)**. Key mappings for 4 physical buttons can be modified in real-time via the host-side USB CDC serial connection — no firmware re-flashing required.
 
 ---
 
-## 🛠 硬件要求
+## ✨ Features
 
-| 组件 | 说明                                      |
-| ---- | ----------------------------------------- |
-| 主控 | Raspberry Pi Pico (RP2040)                |
-| 按键 | 4 个轻触开关，分别接 GPIO 15, 14, 8, 7    |
-| LED  | 1 颗 WS2812B (NeoPixel)，接 GPIO 16       |
-| 连接 | 按键一端接 GPIO，另一端接 GND（内部上拉） |
-
----
-
-## 📦 软件依赖
-
-- [Arduino-Pico](https://github.com/earlephilhower/arduino-pico) (RP2040 核心板支持)
-- [Adafruit TinyUSB](https://github.com/adafruit/Adafruit_TinyUSB_Arduino) (USB HID 协议栈)
-- [Adafruit NeoPixel](https://github.com/adafruit/Adafruit_NeoPixel) (WS2812 驱动)
-- [LittleFS](https://github.com/earlephilhower/arduino-pico-littlefs-plugin) (Flash 文件系统)
+- **4 physical buttons**, each supporting up to 4-key combinations (including modifiers) to simulate keyboard shortcuts
+- **USB CDC binary protocol** for real-time key configuration over serial — changes take effect immediately
+- **DTR signal auto mode switching**: opening the COM port enters config mode, closing it restores keyboard mode
+- **WS2812 rainbow LED**: breathing rainbow effect in normal mode, solid blue in config mode
+- **Persistent configuration**: key mappings, polling interval, and debounce time stored in onboard Flash via LittleFS — survives power loss
+- **Dual-core parallelism**: Core0 handles HID keyboard + CDC protocol, Core1 independently drives LED animations
+- **Configurable parameters**:
+  - `bInterval` — USB HID polling interval (1–255 ms), affects key response latency
+  - `debounce` — key debounce time (ms)
+  - HID keycode sequences per button (supports key combos)
 
 ---
 
-## 🚀 快速开始
+## 🛠 Hardware Requirements
 
-1. 使用 Arduino IDE 或 PlatformIO 打开 `firmware/firmware.ino`
-2. 选择开发板：**Raspberry Pi Pico (RP2040)**
-3. USB Stack 选择 **TinyUSB**
-4. 编译并烧录到 Pico
-5. 插入 USB 后，设备枚举为 **USB HID 键盘**
-6. 打开 COM 口进入设置模式，使用上位机工具下发配置（参考 [cdc_protocol_spec.md](cdc_protocol_spec.md)）
-
----
-
-## 📡 CDC 配置协议
-
-项目定义了一套自描述的二进制帧协议，用于上位机与单片机之间的配置通信：
-
-- **同步头** `0xAA 0x55` 保证帧对齐
-- **CRC-8-ATM** 校验保证数据完整性
-- 支持 `CONFIG_SET`（下发配置）、`CONFIG_GET`（回读配置）、`ACK`/`NAK`（应答）
-
-详细协议规范见 [cdc_protocol_spec.md](cdc_protocol_spec.md)
+| Component | Description                                                  |
+| --------- | ------------------------------------------------------------ |
+| MCU       | Raspberry Pi Pico (RP2040)                                   |
+| Buttons   | 4 tactile switches, connected to GPIO 15, 14, 8, 7           |
+| LED       | 1 × WS2812B (NeoPixel), connected to GPIO 16                 |
+| Wiring    | Button: one leg to GPIO, other leg to GND (internal pull-up) |
 
 ---
 
-## 📁 项目结构
+## 📦 Software Dependencies
+
+- [Arduino-Pico](https://github.com/earlephilhower/arduino-pico) (RP2040 core support)
+- [Adafruit TinyUSB](https://github.com/adafruit/Adafruit_TinyUSB_Arduino) (USB HID stack)
+- [Adafruit NeoPixel](https://github.com/adafruit/Adafruit_NeoPixel) (WS2812 driver)
+- [LittleFS](https://github.com/earlephilhower/arduino-pico-littlefs-plugin) (Flash filesystem)
+
+---
+
+## 🚀 Quick Start
+
+1. Open `firmware/firmware.ino` in Arduino IDE or PlatformIO
+2. Select board: **Raspberry Pi Pico (RP2040)**
+3. Set USB Stack to **TinyUSB**
+4. Compile and flash to Pico
+5. After plugging in USB, the device enumerates as a **USB HID keyboard**
+6. Open the COM port to enter config mode, then use the manager tool to send configuration (see [cdc_protocol_spec.md](cdc_protocol_spec.md))
+
+---
+
+## 🖥️ Configuration Manager
+
+A cross-platform GUI tool (`manager/kb_manager.py`) is provided for configuring the keyboard:
+
+- **Bilingual interface**: auto-detects system language (Chinese/English), with manual toggle
+- **Serial port management**: identifies RP2040 devices by VID/PID
+- **Live config read/write**: reads current key mappings from the device, writes new ones
+- **Parameter tuning**: debounce delay and polling interval adjustment
+
+To run the manager:
+
+```bash
+pip install pyserial
+python manager/kb_manager.py
+```
+
+---
+
+## 📡 CDC Configuration Protocol
+
+The project defines a self-describing binary frame protocol for host-to-MCU configuration communication:
+
+- **Sync header** `0xAA 0x55` for frame alignment
+- **CRC-8-ATM** checksum for data integrity
+- Supports `CONFIG_SET` (send config), `CONFIG_GET` (read config), `ACK`/`NAK` (response)
+
+See [cdc_protocol_spec.md](cdc_protocol_spec.md) for the full protocol specification.
+
+---
+
+## 📁 Project Structure
 
 ```
 keyboard_advanced_rp2/
 ├── firmware/
-│   ├── firmware.ino          # 主入口：setup() / loop() / setup1() / loop1()
-│   ├── config.h              # 引脚定义、协议常量、全局配置参数
-│   ├── button.h              # Button 结构体声明
-│   ├── button.cpp            # 按键去抖、状态变化检测、触发 HID 报告
-│   ├── keyboard.h            # USB HID 键盘接口声明
-│   ├── keyboard.cpp          # HID 键盘报告生成：活跃按键集管理、修饰键分离
-│   ├── led.h                 # WS2812 LED 接口声明（运行于 Core1）
-│   ├── led.cpp               # 呼吸彩虹灯效 + 设置模式白色常亮
-│   ├── cdc_protocol.h        # CDC 二进制协议接口声明（运行于 Core0）
-│   ├── cdc_protocol.cpp      # 帧解析状态机、CRC-8 校验、DTR 模式切换
-│   ├── config_store.h        # Flash 持久化配置接口声明
-│   ├── config_store.cpp      # LittleFS 读写 /kb/ 目录下各配置文件
-│   ├── sketch.yaml           # Arduino CLI 构建配置
-│   └── libraries/            # 本地依赖库（Adafruit_NeoPixel、TinyUSB、LittleFS、SPI）
-├── cdc_protocol_spec.md      # CDC 二进制协议完整技术规范
-├── cdc_protocol_spec.pdf     # 协议规范 PDF 版本
-├── README.md                 # 项目说明
-└── .gitignore                # 忽略构建产物与 IDE 配置
+│   ├── firmware.ino          # Main entry: setup() / loop() / setup1() / loop1()
+│   ├── config.h              # Pin definitions, protocol constants, global config
+│   ├── button.h              # Button struct declaration
+│   ├── button.cpp            # Button debounce, state change detection, HID report trigger
+│   ├── keyboard.h            # USB HID keyboard interface declaration
+│   ├── keyboard.cpp          # HID keyboard report generation: active key set management, modifier separation
+│   ├── led.h                 # WS2812 LED interface (runs on Core1)
+│   ├── led.cpp               # Breathing rainbow effect + config mode solid blue
+│   ├── cdc_protocol.h        # CDC binary protocol interface (runs on Core0)
+│   ├── cdc_protocol.cpp      # Frame parsing state machine, CRC-8, DTR mode switching
+│   ├── config_store.h        # Flash persistent config interface
+│   ├── config_store.cpp      # LittleFS read/write for config files under /kb/
+│   ├── sketch.yaml           # Arduino CLI build config
+│   └── libraries/            # Local dependency libraries (NeoPixel, TinyUSB, LittleFS, SPI)
+├── manager/
+│   └── kb_manager.py         # Cross-platform GUI configuration tool (bilingual)
+├── cdc_protocol_spec.md      # CDC binary protocol full specification
+├── cdc_protocol_spec.pdf     # Protocol specification (PDF)
+├── README.md                 # Project documentation (Chinese)
+├── README_EN.md              # Project documentation (English)
+└── .gitignore
 ```
 
-| 文件               | 职责                                                                              |
-| ------------------ | --------------------------------------------------------------------------------- |
-| `firmware.ino`     | 双核调度入口：Core0 跑按键扫描 + CDC 协议，Core1 跑 LED 动画                      |
-| `config.h`         | 所有可调参数集中定义：引脚、协议常量、超时、按键数量上限等                        |
-| `button.cpp`       | 软件去抖 + 状态机，按下时调用 `addKey()`，松开时调用 `removeKey()`                |
-| `keyboard.cpp`     | 管理最多 6 键 + 修饰键的活跃按键集，自动区分修饰键与普通键，发送标准 HID 键盘报告 |
-| `led.cpp`          | HSV 色相渐变 + 正弦波呼吸亮度，在 Core1 独立循环，不阻塞 Core0                    |
-| `cdc_protocol.cpp` | 逐字节状态机解析二进制帧，DTR 信号控制模式切换，5 秒无帧超时自动退出设置模式      |
-| `config_store.cpp` | 使用 LittleFS 将每个参数独立存储为文件，`version` 文件作为原子写入标记            |
+| File               | Responsibility                                                                                     |
+| ------------------ | -------------------------------------------------------------------------------------------------- |
+| `firmware.ino`     | Dual-core scheduler entry: Core0 runs button scan + CDC, Core1 runs LED                            |
+| `config.h`         | Centralized tunable parameters: pins, protocol constants, timeouts, button max                     |
+| `button.cpp`       | Software debounce + state machine, calls `addKey()` on press, `removeKey()` on release             |
+| `keyboard.cpp`     | Manages up to 6-key + modifier active key set, auto-separates modifiers, sends standard HID report |
+| `led.cpp`          | HSV hue gradient + sine-wave breathing brightness, runs independently on Core1                     |
+| `cdc_protocol.cpp` | Byte-by-byte state machine parsing binary frames, DTR-controlled mode switching, 5s idle timeout   |
+| `config_store.cpp` | Stores each parameter as a separate file using LittleFS, `version` file as atomic write marker     |
 
 ---
 
-## 🎯 默认按键映射
+## 🎯 Default Key Mapping
 
-| 按键 | GPIO | 默认功能   |
-| ---- | ---- | ---------- |
-| BTN0 | 15   | ← (左箭头) |
-| BTN1 | 14   | ↓ (下箭头) |
-| BTN2 | 8    | ↑ (上箭头) |
-| BTN3 | 7    | → (右箭头) |
+| Button | GPIO | Default Function |
+| ------ | ---- | ---------------- |
+| BTN0   | 15   | ← (Left Arrow)   |
+| BTN1   | 14   | ↓ (Down Arrow)   |
+| BTN2   | 8    | ↑ (Up Arrow)     |
+| BTN3   | 7    | → (Right Arrow)  |
 
-可通过 CDC 协议在运行时修改为任意组合键（如 `Ctrl+C`、`Alt+Tab`、`Win+Shift+S` 等）。
+Key mappings can be changed at runtime via the CDC protocol to any key combination (e.g. `Ctrl+C`, `Alt+Tab`, `Win+Shift+S`, etc.).
 
 ---
 
