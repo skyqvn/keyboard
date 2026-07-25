@@ -1,0 +1,54 @@
+#ifndef CONFIG_H
+#define CONFIG_H
+
+#include <Arduino.h>
+
+// --- 引脚定义 ---
+#define BUILTIN_LED_PIN 16
+#define BTN0_PIN 15
+#define BTN1_PIN 14
+#define BTN2_PIN 8
+#define BTN3_PIN 7
+
+// --- 按键约束 ---
+#define MAX_KEYS_PER_BUTTON 4
+#define MAX_HID_KEYS 6
+#define BUTTON_COUNT 4
+#define DEBOUNCE_DELAY_MS 10
+
+// --- 按键去抖时长（全局变量） ---
+extern uint8_t debounceDelayMs;
+
+// --- LED 呼吸灯周期 ---
+#define COLOR_PERIOD_MS 60000
+#define BREATH_PERIOD_MS 4000
+
+// --- CDC 协议 ---
+#define CDC_SYNC0 0xAA
+#define CDC_SYNC1 0x55
+#define CDC_PROTO_VER 0x01
+#define CMD_CONFIG_SET 0x01
+#define CMD_CONFIG_GET 0x02
+#define CMD_ACK 0xF0
+#define CMD_NAK 0xF1
+
+// --- NAK 错误码 ---
+#define NAK_ERR_CRC 0x01
+#define NAK_ERR_BINTERVAL 0x02
+#define NAK_ERR_KEY_COUNT 0x03
+#define NAK_ERR_CMD 0x04
+#define NAK_ERR_LEN 0x05
+#define NAK_ERR_VER 0x06
+#define NAK_ERR_DEBOUNCE 0x07
+
+// --- 设置模式 ---
+#define CONFIG_TIMEOUT_MS 5000
+
+// --- Flash 文件系统 ---
+#define CONFIG_DIR "/kb"
+#define CONFIG_FILE_VERSION 0x01
+
+// --- 全局变量声明 ---
+extern int usb_hid_poll_interval;
+
+#endif
