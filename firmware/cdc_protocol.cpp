@@ -8,6 +8,7 @@
 #include "led.h"
 #include "button.h"
 #include "config_store.h"
+#include "pico/stdlib.h"
 
 bool configMode = false;
 static unsigned long lastActivity = 0;
@@ -288,7 +289,9 @@ void cdcTask()
 	{
 		configMode = false;
 		releaseAllKeys();
-		setConfigModeLED(false);
+		pixels.clear();
+		pixels.show();
+		watchdog_reboot(0, 0, 0);
 	}
 
 	if (configMode)
