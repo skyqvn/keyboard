@@ -85,7 +85,8 @@ bool loadConfigFromFlash()
 void saveConfigToFlash()
 {
 	LittleFS.begin();
-	LittleFS.mkdir(CONFIG_DIR);
+	if (CONFIG_DIR[0] != '\0')
+		LittleFS.mkdir(CONFIG_DIR);
 
 	uint8_t binterval = usb_hid_poll_interval;
 	writeFile(CONFIG_DIR "/binterval", &binterval, 1);

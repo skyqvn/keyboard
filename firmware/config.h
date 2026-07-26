@@ -20,8 +20,8 @@
 extern uint8_t debounceDelayMs;
 
 // --- LED 呼吸灯周期 ---
-#define COLOR_PERIOD_MS 60000
-#define BREATH_PERIOD_MS 4000
+#define COLOR_PERIOD_MS 60'000
+#define BREATH_PERIOD_MS 4'000
 
 // --- CDC 协议 ---
 #define CDC_SYNC0 0xAA
@@ -41,11 +41,8 @@ extern uint8_t debounceDelayMs;
 #define NAK_ERR_VER 0x06
 #define NAK_ERR_DEBOUNCE 0x07
 
-// --- 设置模式 ---
-#define CONFIG_TIMEOUT_MS 5000
-
 // --- Flash 文件系统 ---
-#define CONFIG_DIR "/kb"
+#define CONFIG_DIR "config/"
 #define CONFIG_FILE_VERSION 0x01
 
 // --- 全局变量声明 ---

@@ -136,19 +136,6 @@ static void applyConfig(const uint8_t *payload, uint8_t len)
 			btnKeys[i][j] = payload[pos++];
 	}
 
-	releaseAllKeys();
-
-	usb_hid_poll_interval = bInterval;
-	usb_hid.setPollInterval(usb_hid_poll_interval);
-	debounceDelayMs = debounce;
-
-	for (int i = 0; i < BUTTON_COUNT; i++)
-	{
-		buttons[i].keyCount = btnCounts[i];
-		for (int j = 0; j < btnCounts[i]; j++)
-			buttons[i].keys[j] = btnKeys[i][j];
-	}
-
 	saveConfigToFlash();
 	sendACK();
 }
@@ -270,6 +257,14 @@ void cdcInit()
 	parseState = WAIT_SYNC0;
 }
 
+void reboot()
+{
+	releaseAllKeys();
+	pixels.clear();
+	pixels.show();
+	watchdog_reboot(0, 0, 0);
+}
+
 /**
  * 由 loop() 每轮调用。
  * 检测 DTR 信号切换模式，在设置模式下处理 CDC 帧并执行超时保护。
@@ -287,27 +282,11 @@ void cdcTask()
 	}
 	else if (!dtr && configMode)
 	{
-		configMode = false;
-		releaseAllKeys();
-		pixels.clear();
-		pixels.show();
-		watchdog_reboot(0, 0, 0);
+		reboot();
 	}
 
 	if (configMode)
 	{
 		cdcParse();
-
-		if (millis() - lastActivity > CONFIG_TIMEOUT_MS)
-		{
-			configMode = false;
-			releaseAllKeys();
-			setConfigModeLED(false);
-		}
 	}
-}
-
-unsigned long cdcLastActivity()
-{
-	return lastActivity;
 }
