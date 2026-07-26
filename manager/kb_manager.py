@@ -36,9 +36,11 @@ NAK_MSG = {
     0x07: "Invalid debounce delay (value is 0)",
 }
 
+# Empty slot placeholder (not a real key) — updated on language switch
+EMPTY_KEY = "(Empty)"
+
 # Common HID keycodes
 HID_KEYS = {
-    "(None)": 0x00,
     # Modifiers
     "Left Ctrl": 0xE0,  "Left Shift": 0xE1, "Left Alt": 0xE2, "Left GUI": 0xE3,
     "Right Ctrl": 0xE4, "Right Shift": 0xE5, "Right Alt": 0xE6, "Right GUI": 0xE7,
@@ -182,6 +184,7 @@ def detect_system_language() -> str:
 I18N = {
     "en": {
         "title": "Keyboard Configuration Manager",
+        "empty_key": "(Empty)",
         "menu_language": "Language",
         "menu_help": "Help",
         "menu_usage": "Usage Guide",
@@ -277,6 +280,7 @@ I18N = {
     },
     "zh": {
         "title": "键盘配置管理器",
+        "empty_key": "（空）",
         "menu_language": "语言",
         "menu_help": "帮助",
         "menu_usage": "使用流程",
@@ -391,8 +395,8 @@ class KBManager:
         self._build_ui()
         self._refresh_ports()
 
-    def tr(self, key: str, **kwargs) -> str:
-        s = self.S.get(key, key)
+    def tr(self, text_key: str, **kwargs) -> str:
+        s = self.S.get(text_key, text_key)
         if kwargs:
             s = s.format(**kwargs)
         return s
@@ -424,9 +428,12 @@ class KBManager:
             return
         self.lang = lang
         self.S = I18N[lang]
+        global EMPTY_KEY
+        EMPTY_KEY = self.S["empty_key"]
         self.root.title(self.S["title"])
         self._rebuild_menu()
         self._apply_language()
+        self._refresh_combobox_values()
 
     def _rebuild_menu(self):
         menubar = tk.Menu(self.root)
@@ -493,6 +500,16 @@ class KBManager:
     def _register_button(self, name: str, widget, key: str):
         self._register_widget(name, widget, "button", key)
 
+    def _refresh_combobox_values(self):
+        """Refresh the dropdown values of all key comboboxes after language switch."""
+        self.key_values = [EMPTY_KEY] + list(HID_KEYS.keys())
+        for _, combos in self.key_widgets:
+            for combo in combos:
+                current_val = combo.get()
+                combo["values"] = self.key_values
+                if current_val not in self.key_values:
+                    combo.set(EMPTY_KEY)
+
     def _show_usage_guide(self):
         messagebox.showinfo(self.S["usage_title"], self.S["usage_content"])
 
@@ -546,7 +563,7 @@ class KBManager:
         self.debounce_spin = ttk.Spinbox(
             debounce_frame, from_=1, to=255, textvariable=self.debounce_var,
             width=6, validate="key",
-            validatecommand=(self.root.register(self._validate_byte), "%P"))
+            validatecommand=(self.root.register(self._validate_int), "%P"))
         self.debounce_spin.pack(side=tk.LEFT)
         lbl = ttk.Label(debounce_frame, text=self.S["debounce_unit"])
         lbl.pack(side=tk.LEFT, padx=5)
@@ -583,6 +600,7 @@ class KBManager:
         row += 1
 
         self.key_widgets = []
+        self.key_values = [EMPTY_KEY] + list(HID_KEYS.keys())
         for btn_idx in range(4):
             ttk.Label(main, text=f"Button {btn_idx}").grid(
                 row=row, column=0, sticky="w", padx=(0, 10), pady=(4, 0))
@@ -593,11 +611,12 @@ class KBManager:
             btn_vars = []
             btn_combos = []
             for k in range(4):
-                var = tk.StringVar()
-                combo = ttk.Combobox(btn_frame, textvariable=var, values=list(HID_KEYS.keys()),
-                                     width=14, state="normal")
+                var = tk.StringVar(value=EMPTY_KEY)
+                combo = ttk.Combobox(btn_frame, textvariable=var, values=self.key_values,
+                                     width=14, state="readonly")
                 combo.pack(side=tk.LEFT, padx=1)
-                combo.bind("<<ComboboxSelected>>", lambda e, bi=btn_idx: self._on_key_change(bi))
+                self._style_empty_combo(var, combo)
+                var.trace_add("write", lambda *args, bi=btn_idx: self._on_key_change(bi))
                 btn_vars.append(var)
                 btn_combos.append(combo)
 
@@ -638,16 +657,6 @@ class KBManager:
 
     @staticmethod
     def _validate_int(val: str) -> bool:
-        if val == "":
-            return True
-        try:
-            v = int(val)
-            return 1 <= v <= 255
-        except ValueError:
-            return False
-
-    @staticmethod
-    def _validate_byte(val: str) -> bool:
         if val == "":
             return True
         try:
@@ -737,14 +746,24 @@ class KBManager:
 
     # ---- Key Mapping ----
 
+    def _style_empty_combo(self, var: tk.StringVar, combo: ttk.Combobox):
+        """Apply foreground color based on whether the slot is empty."""
+        if var.get() == EMPTY_KEY:
+            combo.configure(foreground="gray")
+        else:
+            combo.configure(foreground="black")
+
     def _on_key_change(self, btn_idx: int):
-        vars_list, _ = self.key_widgets[btn_idx]
-        self.btn_keys[btn_idx] = [v.get() for v in vars_list if v.get()]
+        vars_list, combos = self.key_widgets[btn_idx]
+        self.btn_keys[btn_idx] = [v.get() for v in vars_list
+                                  if v.get() and v.get() != EMPTY_KEY]
+        for var, combo in zip(vars_list, combos):
+            self._style_empty_combo(var, combo)
 
     def _clear_btn(self, btn_idx: int):
         vars_list, _ = self.key_widgets[btn_idx]
         for v in vars_list:
-            v.set("")
+            v.set(EMPTY_KEY)
         self.btn_keys[btn_idx] = []
 
     # ---- Protocol Operations ----
@@ -802,7 +821,10 @@ class KBManager:
             self.btn_keys[btn_idx] = keys
             vars_list, _ = self.key_widgets[btn_idx]
             for i, v in enumerate(vars_list):
-                v.set(keys[i] if i < len(keys) else "")
+                if i < len(keys):
+                    v.set(keys[i])
+                else:
+                    v.set(EMPTY_KEY)
 
     def _write_config(self):
         if not self.ser:
