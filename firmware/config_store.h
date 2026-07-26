@@ -8,6 +8,7 @@
 #define CONFIG_STORE_H
 
 #include <Arduino.h>
+#include "config.h"
 
 bool loadConfigFromFlash();
 void saveConfigToFlash();

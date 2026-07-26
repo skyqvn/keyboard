@@ -1,6 +1,6 @@
 /**
  * @file config_store.cpp
- * 使用 LittleFS 将配置持久化到 Flash 的 /kb/ 目录，
+ * 使用 LittleFS 将配置持久化到 Flash 的 /config/ 目录，
  * 每个参数独立一个文件，version 文件作为原子性完成标记。
  */
 #include "config_store.h"
@@ -18,20 +18,25 @@ static int readFile(const char *path, uint8_t *buf, int maxLen)
 	if (len > maxLen)
 		len = maxLen;
 	if (len > 0)
-		f.read(buf, len);
+		len = f.read(buf, len);
 	f.close();
 	return len;
 }
 
-static void writeFile(const char *path, const uint8_t *data, int len)
+static bool writeFile(const char *path, const uint8_t *data, int len)
 {
 	File f = LittleFS.open(path, "w");
 	if (!f)
-		return;
+		return false;
 
 	if (len > 0)
-		f.write(data, len);
+	{
+		int written = f.write(data, len);
+		f.close();
+		return written == len;
+	}
 	f.close();
+	return true;
 }
 
 bool loadConfigFromFlash()
@@ -39,7 +44,8 @@ bool loadConfigFromFlash()
 	if (!LittleFS.begin())
 		return false;
 
-	LittleFS.mkdir(CONFIG_DIR);
+	if (CONFIG_DIR[0] != '\0')
+		LittleFS.mkdir(CONFIG_DIR);
 
 	File vf = LittleFS.open(CONFIG_DIR "/version", "r");
 	if (!vf)

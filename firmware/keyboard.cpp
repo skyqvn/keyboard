@@ -60,7 +60,7 @@ void releaseAllKeys()
 void sendKeyboardReport()
 {
 	uint8_t modifiers = 0;
-	uint8_t keycodes[6] = {0};
+	uint8_t keycodes[MAX_HID_KEYS] = {0};
 	uint8_t keyIdx = 0;
 
 	for (int i = 0; i < activeKeyCount; i++)
@@ -70,7 +70,7 @@ void sendKeyboardReport()
 		{
 			modifiers |= (1 << (k - HID_KEY_CONTROL_LEFT));
 		}
-		else if (keyIdx < 6)
+		else if (keyIdx < MAX_HID_KEYS)
 		{
 			keycodes[keyIdx++] = k;
 		}

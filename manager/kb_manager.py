@@ -791,7 +791,7 @@ class KBManager:
             self._log(self.S["log_no_response"], "red")
             return
 
-        if cmd == CMD_CONFIG_SET:
+        if cmd == CMD_CONFIG_GET:
             self._parse_config_response(payload)
             self._log(self.S["log_config_loaded"], "green")
         else:

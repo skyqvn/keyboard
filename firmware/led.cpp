@@ -4,7 +4,7 @@
  */
 #include "led.h"
 
-Adafruit_NeoPixel pixels(1, BUILTIN_LED_PIN, NEO_GRB + NEO_KHZ800);
+Adafruit_NeoPixel pixels(LED_COUNT, BUILTIN_LED_PIN, NEO_GRB + NEO_KHZ800);
 
 static volatile bool configModeLED = false;
 
@@ -23,19 +23,19 @@ void ledLoop()
 
 	if (configModeLED)
 	{
-		pixels.setPixelColor(0, pixels.Color(150, 150, 150));
+		pixels.setPixelColor(LED_INDEX, pixels.Color(LED_CONFIG_BRIGHTNESS, LED_CONFIG_BRIGHTNESS, LED_CONFIG_BRIGHTNESS));
 	}
 	else
 	{
 		uint16_t hue = (uint16_t)((elapsed % COLOR_PERIOD_MS) / (float)COLOR_PERIOD_MS * 65535.0);
 		float breathProgress = (elapsed % BREATH_PERIOD_MS) / (float)BREATH_PERIOD_MS;
 		float breathFactor = (sin(2 * PI * (breathProgress - 0.25)) + 1.0) / 2.0;
-		uint8_t brightness = 50 + (uint8_t)(breathFactor * 205);
+		uint8_t brightness = LED_BRIGHTNESS_MIN + (uint8_t)(breathFactor * LED_BRIGHTNESS_RANGE);
 
-		pixels.setPixelColor(0, pixels.ColorHSV(hue, 255, brightness));
+		pixels.setPixelColor(LED_INDEX, pixels.ColorHSV(hue, 255, brightness));
 	}
 	pixels.show();
-	delay(20);
+	delay(LED_LOOP_DELAY_MS);
 }
 
 void setConfigModeLED(bool enabled)

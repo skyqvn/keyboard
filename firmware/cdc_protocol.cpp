@@ -11,7 +11,6 @@
 #include "pico/stdlib.h"
 
 bool configMode = false;
-static unsigned long lastActivity = 0;
 
 // ---- 帧解析器状态 ----
 
@@ -26,7 +25,7 @@ enum ParseState
 	READ_CRC
 };
 static ParseState parseState = WAIT_SYNC0;
-static uint8_t frameBuf[256];
+static uint8_t frameBuf[CDC_FRAME_BUF_SIZE];
 static uint8_t frameIdx = 0;
 static uint8_t frameVer = 0;
 static uint8_t frameLen = 0;
@@ -57,12 +56,12 @@ static uint8_t crc8(const uint8_t *data, size_t len)
 /** 按协议帧格式发送一帧：SYNC0 SYNC1 VER LEN CMD PAYLOAD CRC8。 */
 static void sendFrame(uint8_t cmd, const uint8_t *payload, uint8_t len)
 {
-	uint8_t crcData[3 + len];
+	uint8_t crcData[CDC_FRAME_HEADER_SIZE + len];
 	crcData[0] = CDC_PROTO_VER;
 	crcData[1] = len;
 	crcData[2] = cmd;
 	if (len > 0)
-		memcpy(crcData + 3, payload, len);
+		memcpy(crcData + CDC_FRAME_HEADER_SIZE, payload, len);
 	uint8_t crc = crc8(crcData, sizeof(crcData));
 
 	Serial.write(CDC_SYNC0);
@@ -89,7 +88,7 @@ static void sendNAK(uint8_t errorCode)
  */
 static void applyConfig(const uint8_t *payload, uint8_t len)
 {
-	if (len < 6)
+	if (len < CONFIG_SET_MIN_LEN)
 	{
 		sendNAK(NAK_ERR_LEN);
 		return;
@@ -109,7 +108,7 @@ static void applyConfig(const uint8_t *payload, uint8_t len)
 		return;
 	}
 
-	uint8_t pos = 2;
+	uint8_t pos = CONFIG_HEADER_SIZE;
 	uint8_t btnKeys[BUTTON_COUNT][MAX_KEYS_PER_BUTTON];
 	uint8_t btnCounts[BUTTON_COUNT];
 
@@ -136,6 +135,15 @@ static void applyConfig(const uint8_t *payload, uint8_t len)
 			btnKeys[i][j] = payload[pos++];
 	}
 
+	usb_hid_poll_interval = bInterval;
+	debounceDelayMs = debounce;
+	for (int i = 0; i < BUTTON_COUNT; i++)
+	{
+		buttons[i].keyCount = btnCounts[i];
+		for (int j = 0; j < btnCounts[i]; j++)
+			buttons[i].keys[j] = btnKeys[i][j];
+	}
+
 	saveConfigToFlash();
 	sendACK();
 }
@@ -148,8 +156,6 @@ static void applyConfig(const uint8_t *payload, uint8_t len)
  */
 static void handleFrame()
 {
-	lastActivity = millis();
-
 	if (frameVer != CDC_PROTO_VER)
 	{
 		sendNAK(NAK_ERR_VER);
@@ -163,8 +169,8 @@ static void handleFrame()
 		break;
 	case CMD_CONFIG_GET:
 	{
-		uint8_t payload[22];
-		uint8_t plen = 2;
+		uint8_t payload[CONFIG_GET_PAYLOAD_LEN];
+		uint8_t plen = CONFIG_HEADER_SIZE;
 		payload[0] = usb_hid_poll_interval;
 		payload[1] = debounceDelayMs;
 		for (int i = 0; i < BUTTON_COUNT; i++)
@@ -173,7 +179,7 @@ static void handleFrame()
 			for (int j = 0; j < buttons[i].keyCount; j++)
 				payload[plen++] = buttons[i].keys[j];
 		}
-		sendFrame(CMD_CONFIG_SET, payload, plen);
+		sendFrame(CMD_CONFIG_GET, payload, plen);
 		break;
 	}
 	default:
@@ -232,12 +238,12 @@ static void cdcParse()
 
 		case READ_CRC:
 		{
-			uint8_t checkData[3 + frameLen];
+			uint8_t checkData[CDC_FRAME_HEADER_SIZE + frameLen];
 			checkData[0] = frameVer;
 			checkData[1] = frameLen;
 			checkData[2] = frameCmd;
 			if (frameLen > 0)
-				memcpy(checkData + 3, frameBuf, frameLen);
+				memcpy(checkData + CDC_FRAME_HEADER_SIZE, frameBuf, frameLen);
 
 			if (crc8(checkData, sizeof(checkData)) == b)
 				handleFrame();
@@ -276,7 +282,6 @@ void cdcTask()
 	if (dtr && !configMode)
 	{
 		configMode = true;
-		lastActivity = millis();
 		releaseAllKeys();
 		setConfigModeLED(true);
 	}

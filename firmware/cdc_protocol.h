@@ -12,6 +12,5 @@ extern bool configMode;
 
 void cdcInit();
 void cdcTask();
-unsigned long cdcLastActivity();
 
 #endif
