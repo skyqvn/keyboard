@@ -17,8 +17,8 @@ uint8_t debounceDelayMs = DEBOUNCE_DELAY_MS;
 
 void setup()
 {
-	for (int i = 0; i < BUTTON_COUNT; i++)
-		pinMode(buttons[i].pin, INPUT_PULLUP);
+	for (auto &btn : buttons)
+		pinMode(btn.pin, INPUT_PULLUP);
 
 	loadConfigFromFlash();
 	keyboardInit();
@@ -31,8 +31,8 @@ void loop()
 
 	if (!configMode)
 	{
-		for (int i = 0; i < BUTTON_COUNT; i++)
-			processButton(buttons[i]);
+		for (auto &btn : buttons)
+			processButton(btn);
 	}
 }
 

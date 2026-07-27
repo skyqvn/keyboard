@@ -1,64 +1,62 @@
-#ifndef CONFIG_H
-#define CONFIG_H
+#pragma once
 
 #include <Arduino.h>
 
 // --- 引脚定义 ---
-#define BUILTIN_LED_PIN 16
-#define BTN0_PIN 15
-#define BTN1_PIN 14
-#define BTN2_PIN 8
-#define BTN3_PIN 7
+constexpr uint8_t BUILTIN_LED_PIN = 16;
+constexpr uint8_t BTN0_PIN = 15;
+constexpr uint8_t BTN1_PIN = 14;
+constexpr uint8_t BTN2_PIN = 8;
+constexpr uint8_t BTN3_PIN = 7;
 
 // --- 按键约束 ---
-#define MAX_KEYS_PER_BUTTON 4
-#define MAX_HID_KEYS 6
-#define BUTTON_COUNT 4
-#define DEBOUNCE_DELAY_MS 10
+constexpr uint8_t MAX_KEYS_PER_BUTTON = 4;
+constexpr uint8_t MAX_HID_KEYS = 6;
+constexpr uint8_t BUTTON_COUNT = 4;
+constexpr uint8_t DEBOUNCE_DELAY_MS = 10;
 
 // --- 按键去抖时长（全局变量） ---
 extern uint8_t debounceDelayMs;
 
 // --- LED 呼吸灯周期 ---
-#define COLOR_PERIOD_MS 60'000
-#define BREATH_PERIOD_MS 4'000
-#define LED_COUNT 1
-#define LED_INDEX 0
-#define LED_LOOP_DELAY_MS 20
-#define LED_BRIGHTNESS_MIN 50
-#define LED_BRIGHTNESS_RANGE 205
-#define LED_CONFIG_BRIGHTNESS 150
+constexpr uint32_t COLOR_PERIOD_MS = 60'000;
+constexpr uint32_t BREATH_PERIOD_MS = 4'000;
+constexpr uint8_t LED_COUNT = 1;
+constexpr uint8_t LED_INDEX = 0;
+constexpr uint8_t LED_LOOP_DELAY_MS = 20;
+constexpr uint8_t LED_BRIGHTNESS_MIN = 50;
+constexpr uint8_t LED_BRIGHTNESS_RANGE = 205;
+constexpr uint8_t LED_CONFIG_BRIGHTNESS = 150;
 
 // --- CDC 协议 ---
-#define CDC_SYNC0 0xAA
-#define CDC_SYNC1 0x55
-#define CDC_PROTO_VER 0x01
-#define CMD_CONFIG_SET 0x01
-#define CMD_CONFIG_GET 0x02
-#define CMD_ACK 0xF0
-#define CMD_NAK 0xF1
+constexpr uint8_t CDC_SYNC0 = 0xAA;
+constexpr uint8_t CDC_SYNC1 = 0x55;
+constexpr uint8_t CDC_PROTO_VER = 0x01;
+constexpr uint8_t CMD_CONFIG_SET = 0x01;
+constexpr uint8_t CMD_CONFIG_GET = 0x02;
+constexpr uint8_t CMD_ACK = 0xF0;
+constexpr uint8_t CMD_NAK = 0xF1;
 
 // --- CDC 帧结构 ---
-#define CDC_FRAME_HEADER_SIZE 3 // VER + LEN + CMD
-#define CDC_FRAME_BUF_SIZE 256
-#define CONFIG_HEADER_SIZE 2 // bInterval + debounce
-#define CONFIG_SET_MIN_LEN (CONFIG_HEADER_SIZE + BUTTON_COUNT)
-#define CONFIG_GET_PAYLOAD_LEN (CONFIG_HEADER_SIZE + BUTTON_COUNT * (1 + MAX_KEYS_PER_BUTTON))
+constexpr uint8_t CDC_FRAME_HEADER_SIZE = 3; // VER + LEN + CMD
+constexpr uint8_t CDC_FRAME_BUF_SIZE = 255;
+constexpr uint8_t CONFIG_HEADER_SIZE = 2; // bInterval + debounce
+constexpr uint8_t CONFIG_SET_MIN_LEN = CONFIG_HEADER_SIZE + BUTTON_COUNT;
+constexpr uint8_t CONFIG_GET_PAYLOAD_LEN = CONFIG_HEADER_SIZE + BUTTON_COUNT * (1 + MAX_KEYS_PER_BUTTON);
 
 // --- NAK 错误码 ---
-#define NAK_ERR_CRC 0x01
-#define NAK_ERR_BINTERVAL 0x02
-#define NAK_ERR_KEY_COUNT 0x03
-#define NAK_ERR_CMD 0x04
-#define NAK_ERR_LEN 0x05
-#define NAK_ERR_VER 0x06
-#define NAK_ERR_DEBOUNCE 0x07
+constexpr uint8_t NAK_ERR_CRC = 0x01;
+constexpr uint8_t NAK_ERR_BINTERVAL = 0x02;
+constexpr uint8_t NAK_ERR_KEY_COUNT = 0x03;
+constexpr uint8_t NAK_ERR_CMD = 0x04;
+constexpr uint8_t NAK_ERR_LEN = 0x05;
+constexpr uint8_t NAK_ERR_VER = 0x06;
+constexpr uint8_t NAK_ERR_DEBOUNCE = 0x07;
 
 // --- Flash 文件系统 ---
+// 保留为宏以支持 C 字符串字面量拼接（如 CONFIG_DIR "/version"）
 #define CONFIG_DIR "/config"
-#define CONFIG_FILE_VERSION 0x01
+constexpr uint8_t CONFIG_FILE_VERSION = 0x01;
 
 // --- 全局变量声明 ---
 extern int usb_hid_poll_interval;
-
-#endif

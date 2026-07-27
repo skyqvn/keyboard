@@ -198,7 +198,7 @@ I18N = {
         "status_disconnected": "Disconnected",
         "status_connected": "Connected",
         "label_debounce": "Debounce Delay",
-        "debounce_unit": "ms  (1-255, recommended: 10 ms)",
+        "debounce_unit": "ms  (1-255, recommended: 15-20 ms)",
         "label_polling": "Polling Interval (bInterval)",
         "polling_unit": "ms  (1-255, recommended: 1 ms)",
         "label_button_mapping": "Button Key Mapping",
@@ -247,7 +247,7 @@ I18N = {
             "   the current key mapping and parameters.\n\n"
             "4. Configure Parameters\n"
             '   \u2022 Debounce Delay: key debounce time (1-255 ms),\n'
-            "     recommended 10 ms, prevents false triggers.\n"
+            "     recommended 15-20 ms, prevents false triggers.\n"
             '   \u2022 Polling Interval (bInterval): USB polling\n'
             "     interval (1-255 ms), recommended 1 ms.\n\n"
             "5. Set Key Mapping\n"
@@ -294,7 +294,7 @@ I18N = {
         "status_disconnected": "未连接",
         "status_connected": "已连接",
         "label_debounce": "消抖延时",
-        "debounce_unit": "ms  (1-255, 推荐: 10 ms)",
+        "debounce_unit": "ms  (1-255, 推荐: 15-20 ms)",
         "label_polling": "轮询间隔 (bInterval)",
         "polling_unit": "ms  (1-255, 推荐: 1 ms)",
         "label_button_mapping": "按键映射",
@@ -342,7 +342,7 @@ I18N = {
             "   当前的按键映射和参数设置。\n\n"
             "4. 配置参数\n"
             "   • 消抖延时：按键消抖时间（1-255 ms），\n"
-            "     推荐 10 ms，用于防止按键抖动触发误操作。\n"
+            "     推荐 15-20 ms，用于防止按键抖动触发误操作。\n"
             "   • 轮询间隔 (bInterval)：USB 轮询间隔\n"
             "     （1-255 ms），推荐 1 ms，值越小响应越快。\n\n"
             "5. 设置按键映射\n"

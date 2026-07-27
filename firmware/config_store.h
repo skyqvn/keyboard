@@ -4,13 +4,10 @@
  * loadConfigFromFlash 在 setup() 中调用，覆盖固件默认值；
  * saveConfigToFlash 在每次 CONFIG_SET 成功后调用。
  */
-#ifndef CONFIG_STORE_H
-#define CONFIG_STORE_H
+#pragma once
 
 #include <Arduino.h>
 #include "config.h"
 
 bool loadConfigFromFlash();
 void saveConfigToFlash();
-
-#endif

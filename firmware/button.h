@@ -2,8 +2,7 @@
  * @file button.h
  * 按钮结构体定义与去抖处理接口。
  */
-#ifndef BUTTON_H
-#define BUTTON_H
+#pragma once
 
 #include <Arduino.h>
 #include "config.h"
@@ -20,5 +19,3 @@ struct Button
 extern Button buttons[BUTTON_COUNT];
 
 void processButton(Button &btn);
-
-#endif

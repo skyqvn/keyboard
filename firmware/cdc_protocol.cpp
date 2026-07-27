@@ -14,17 +14,17 @@ bool configMode = false;
 
 // ---- 帧解析器状态 ----
 
-enum ParseState
+enum class ParseState : uint8_t
 {
-	WAIT_SYNC0,
-	WAIT_SYNC1,
-	READ_VER,
-	READ_LEN,
-	READ_CMD,
-	READ_PAYLOAD,
-	READ_CRC
+	WaitSync0,
+	WaitSync1,
+	ReadVer,
+	ReadLen,
+	ReadCmd,
+	ReadPayload,
+	ReadCrc
 };
-static ParseState parseState = WAIT_SYNC0;
+static ParseState parseState = ParseState::WaitSync0;
 static uint8_t frameBuf[CDC_FRAME_BUF_SIZE];
 static uint8_t frameIdx = 0;
 static uint8_t frameVer = 0;
@@ -173,11 +173,11 @@ static void handleFrame()
 		uint8_t plen = CONFIG_HEADER_SIZE;
 		payload[0] = usb_hid_poll_interval;
 		payload[1] = debounceDelayMs;
-		for (int i = 0; i < BUTTON_COUNT; i++)
+		for (auto &btn : buttons)
 		{
-			payload[plen++] = buttons[i].keyCount;
-			for (int j = 0; j < buttons[i].keyCount; j++)
-				payload[plen++] = buttons[i].keys[j];
+			payload[plen++] = btn.keyCount;
+			for (int j = 0; j < btn.keyCount; j++)
+				payload[plen++] = btn.keys[j];
 		}
 		sendFrame(CMD_CONFIG_GET, payload, plen);
 		break;
@@ -199,44 +199,44 @@ static void cdcParse()
 
 		switch (parseState)
 		{
-		case WAIT_SYNC0:
+		case ParseState::WaitSync0:
 			if (b == CDC_SYNC0)
-				parseState = WAIT_SYNC1;
+				parseState = ParseState::WaitSync1;
 			break;
 
-		case WAIT_SYNC1:
+		case ParseState::WaitSync1:
 			if (b == CDC_SYNC1)
-				parseState = READ_VER;
+				parseState = ParseState::ReadVer;
 			else if (b != CDC_SYNC0)
-				parseState = WAIT_SYNC0;
+				parseState = ParseState::WaitSync0;
 			break;
 
-		case READ_VER:
+		case ParseState::ReadVer:
 			frameVer = b;
-			parseState = READ_LEN;
+			parseState = ParseState::ReadLen;
 			break;
 
-		case READ_LEN:
+		case ParseState::ReadLen:
 			frameLen = b;
-			parseState = READ_CMD;
+			parseState = ParseState::ReadCmd;
 			break;
 
-		case READ_CMD:
+		case ParseState::ReadCmd:
 			frameCmd = b;
 			frameIdx = 0;
 			if (frameLen == 0)
-				parseState = READ_CRC;
+				parseState = ParseState::ReadCrc;
 			else
-				parseState = READ_PAYLOAD;
+				parseState = ParseState::ReadPayload;
 			break;
 
-		case READ_PAYLOAD:
+		case ParseState::ReadPayload:
 			frameBuf[frameIdx++] = b;
 			if (frameIdx >= frameLen)
-				parseState = READ_CRC;
+				parseState = ParseState::ReadCrc;
 			break;
 
-		case READ_CRC:
+		case ParseState::ReadCrc:
 		{
 			uint8_t checkData[CDC_FRAME_HEADER_SIZE + frameLen];
 			checkData[0] = frameVer;
@@ -250,7 +250,7 @@ static void cdcParse()
 			else
 				sendNAK(NAK_ERR_CRC);
 		}
-			parseState = WAIT_SYNC0;
+			parseState = ParseState::WaitSync0;
 			break;
 		}
 	}
@@ -260,7 +260,7 @@ static void cdcParse()
 
 void cdcInit()
 {
-	parseState = WAIT_SYNC0;
+	parseState = ParseState::WaitSync0;
 }
 
 void reboot()
