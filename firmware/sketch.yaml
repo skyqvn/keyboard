@@ -1,6 +1,6 @@
 profiles:
   default:
-    fqbn: rp2040:rp2040:generic:flash=2097152_65536,freq=128,opt=Optimize2,os=none,profile=Disabled,rtti=Disabled,stackprotect=Disabled,exceptions=Disabled,dbgport=Disabled,dbglvl=None,boot2=boot2_generic_03h_4_padded_checksum,usbstack=tinyusb,ipbtstack=ipv4only,uploadmethod=default
+    fqbn: rp2040:rp2040:generic:flash=2097152_65536,freq=133,opt=Optimize3,os=none,profile=Disabled,rtti=Disabled,stackprotect=Disabled,exceptions=Disabled,dbgport=Disabled,dbglvl=None,boot2=boot2_generic_03h_4_padded_checksum,usbstack=tinyusb,ipbtstack=ipv4only,uploadmethod=default
     platforms:
       - platform: rp2040:rp2040
     libraries:

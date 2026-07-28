@@ -12,7 +12,7 @@
 #include "cdc_protocol.h"
 #include "config_store.h"
 
-int usb_hid_poll_interval = 1;
+int usb_hid_poll_interval = HID_POLL_INTERVAL_MS;
 uint8_t debounceDelayMs = DEBOUNCE_DELAY_MS;
 
 void setup()

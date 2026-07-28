@@ -7,7 +7,6 @@
 
 #include <Arduino.h>
 #include <Adafruit_TinyUSB.h>
-#include "config.h"
 
 extern Adafruit_USBD_HID usb_hid;
 

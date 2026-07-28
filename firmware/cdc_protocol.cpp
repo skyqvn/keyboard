@@ -4,6 +4,7 @@
  * CONFIG_SET / CONFIG_GET 命令处理。
  */
 #include "cdc_protocol.h"
+#include "config.h"
 #include "keyboard.h"
 #include "led.h"
 #include "button.h"

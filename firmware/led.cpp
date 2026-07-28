@@ -5,11 +5,9 @@
 #include <atomic>
 #include "led.h"
 
-using namespace std;
-
 Adafruit_NeoPixel pixels(LED_COUNT, BUILTIN_LED_PIN, NEO_GRB + NEO_KHZ800);
 
-atomic<bool> configModeLED{false};
+std::atomic<bool> configModeLED{false};
 
 void ledInit()
 {

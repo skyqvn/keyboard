@@ -4,6 +4,7 @@
  * 支持 add/remove/release 操作，自动区分修饰键与普通键。
  */
 #include "keyboard.h"
+#include "config.h"
 
 Adafruit_USBD_HID usb_hid;
 

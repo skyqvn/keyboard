@@ -9,11 +9,14 @@ constexpr uint8_t BTN1_PIN = 14;
 constexpr uint8_t BTN2_PIN = 8;
 constexpr uint8_t BTN3_PIN = 7;
 
+// --- HID 轮询间隔 ---
+constexpr uint8_t HID_POLL_INTERVAL_MS = 1;
+
 // --- 按键约束 ---
 constexpr uint8_t MAX_KEYS_PER_BUTTON = 4;
 constexpr uint8_t MAX_HID_KEYS = 6;
 constexpr uint8_t BUTTON_COUNT = 4;
-constexpr uint8_t DEBOUNCE_DELAY_MS = 10;
+constexpr uint8_t DEBOUNCE_DELAY_MS = 20;
 
 // --- 按键去抖时长（全局变量） ---
 extern uint8_t debounceDelayMs;
